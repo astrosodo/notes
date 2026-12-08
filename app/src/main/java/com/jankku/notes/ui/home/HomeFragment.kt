@@ -84,19 +84,14 @@ class HomeFragment : Fragment() {
 
     private fun setupObservers() {
         viewModel.pinnedNotes.observe(viewLifecycleOwner) { pinnedNotes ->
-            pinnedAdapter.submitList(pinnedNotes)
+            pinnedAdapter.submitList(pinnedNotes) { updateUnpinnedTitle() }
             binding.rvPinnedNotes.isVisible = pinnedNotes.isNotEmpty()
             binding.tvPinnedTitle.isVisible = pinnedNotes.isNotEmpty()
         }
 
         viewModel.unpinnedNotes.observe(viewLifecycleOwner) { unpinnedNotes ->
-            unpinnedAdapter.submitList(unpinnedNotes)
+            unpinnedAdapter.submitList(unpinnedNotes) { updateUnpinnedTitle() }
             binding.rvUnpinnedNotes.isVisible = unpinnedNotes.isNotEmpty()
-
-            viewModel.pinnedNotes.observe(viewLifecycleOwner) { pinnedNotes ->
-                binding.tvUnpinnedTitle.isVisible =
-                    unpinnedNotes.isNotEmpty() && pinnedNotes.isNotEmpty()
-            }
         }
 
         viewModel.noteCount.observe(viewLifecycleOwner) { count ->
@@ -108,6 +103,12 @@ class HomeFragment : Fragment() {
                 )
             )
         }
+    }
+
+    private fun updateUnpinnedTitle() {
+        if (_binding == null || _pinnedAdapter == null || _unpinnedAdapter == null) return
+        binding.tvUnpinnedTitle.isVisible =
+            unpinnedAdapter.itemCount > 0 && pinnedAdapter.itemCount > 0
     }
 
     private fun setupRecyclerView() {
